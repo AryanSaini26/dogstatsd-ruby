@@ -1,0 +1,34 @@
+name: Regression tests
+on:
+  push:
+    branches: [test-reuse-resolved-udp-address]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 8
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+      - name: Reproduce on upstream
+        run: |
+          git restore --source=e88a09c8659df6837ff96dc8d3b0b3edcd3636bb -- lib/datadog/statsd/udp_connection.rb
+          if bundle exec rspec spec/statsd/udp_connection_spec.rb -e 'connects to the resolved address' > /tmp/before.log 2>&1; then echo "Already passes on upstream"; exit 1; fi
+          tail -55 /tmp/before.log
+          grep -F -- '1 failure' /tmp/before.log
+          git restore --source=HEAD -- lib/datadog/statsd/udp_connection.rb
+      - name: Test the change
+        run: |
+          bundle exec rspec spec/statsd/udp_connection_spec.rb -e 'connects to the resolved address'
+      - name: Verify project
+        run: |
+          git diff --check e88a09c8659df6837ff96dc8d3b0b3edcd3636bb HEAD -- lib/datadog/statsd/udp_connection.rb spec/statsd/udp_connection_spec.rb
+          bundle exec rspec spec/statsd/udp_connection_spec.rb
+          bundle exec rake spec
