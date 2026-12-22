@@ -482,7 +482,9 @@ module Datadog
       if sample_rate == 1 || opts[:pre_sampled] || rand <= sample_rate
         full_stat =
           if @delay_serialization
-            [stat, delta, type, opts[:tags], sample_rate, cardinality, timestamp]
+            message = [stat, delta, type, opts[:tags], sample_rate, cardinality]
+            message << timestamp if timestamp
+            message
           else
             serializer.to_stat(stat, delta, type, tags: opts[:tags], sample_rate: sample_rate, cardinality: cardinality, timestamp: timestamp)
           end

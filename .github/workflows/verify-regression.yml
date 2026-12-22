@@ -27,4 +27,6 @@ jobs:
       - name: Exercise immediate and delayed serialization
         run: bundle exec rspec spec/statsd_spec.rb -e 'historical metrics'
       - name: Full suite
-        run: bundle exec rake spec
+        run: |
+          timeout 90 bundle exec rspec spec/integrations/delay_serialization_spec.rb
+          timeout 300 bundle exec rake spec
