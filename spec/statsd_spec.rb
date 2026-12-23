@@ -417,11 +417,16 @@ describe Datadog::Statsd do
       end
     end
 
-    it 'keeps increment and decrement as ordinary counts' do
+    it 'keeps increment as an ordinary count' do
       subject.increment('events', timestamp: 1600000000)
+      subject.flush(sync: true)
+      expect(socket.recv[0]).to eq_with_telemetry 'events:1|c'
+    end
+
+    it 'keeps decrement as an ordinary count' do
       subject.decrement('events', timestamp: 1600000000)
       subject.flush(sync: true)
-      expect(socket.recv[0]).to eq_with_telemetry("events:1|c\nevents:-1|c", metrics: 2)
+      expect(socket.recv[0]).to eq_with_telemetry 'events:-1|c'
     end
   end
 
