@@ -22,7 +22,7 @@ jobs:
           git restore --source=3a7a648d52bfbab27eb312a87f3863cccfe000d8 -- lib
           if bundle exec rspec spec/statsd_spec.rb -e 'historical metrics' >/tmp/before 2>&1; then exit 1; fi
           tail -65 /tmp/before
-          grep 'T1600000000' /tmp/before
+          grep 'undefined method.*count_with_timestamp' /tmp/before
           git restore --source=HEAD -- lib
       - name: Exercise immediate and delayed serialization
         run: bundle exec rspec spec/statsd_spec.rb -e 'historical metrics'
